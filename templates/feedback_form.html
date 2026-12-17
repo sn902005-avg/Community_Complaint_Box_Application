@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('feedback_title') }}{% endblock %}
+
+{% block content %}
+
+<div style="
+    max-width:650px;
+    margin:30px auto;
+    padding:25px;
+    border:1px solid #cbd5e1;
+    border-radius:12px;
+">
+
+    <h2>{{ t('feedback_title') }}</h2>
+
+    <p style="color:#64748b;">
+        {{ t('feedback_intro') }}
+    </p>
+
+    <div style="
+        background:#f1f5f9;
+        padding:15px;
+        border-radius:8px;
+        margin-bottom:20px;
+    ">
+
+        <p>
+            <strong>{{ t('complaint_id_label') }}:</strong>
+            {{ complaint["complaint_id"] }}
+        </p>
+
+        <p>
+            <strong>{{ t('category_label') }}:</strong>
+            {% if complaint["category"] == "Water" %}
+                {{ t('category_water') }}
+            {% elif complaint["category"] == "Road" %}
+                {{ t('category_road') }}
+            {% elif complaint["category"] == "Electricity" %}
+                {{ t('category_electricity') }}
+            {% elif complaint["category"] == "Garbage" %}
+                {{ t('category_garbage') }}
+            {% elif complaint["category"] == "Drainage" %}
+                {{ t('category_drainage') }}
+            {% else %}
+                {{ t('category_other') }}
+            {% endif %}
+        </p>
+
+        <p>
+            <strong>{{ t('status_label') }}:</strong>
+            {% if complaint["status"] == "Pending" %}
+                {{ t('status_pending') }}
+            {% elif complaint["status"] == "In Progress" %}
+                {{ t('status_in_progress') }}
+            {% elif complaint["status"] == "Resolved" %}
+                {{ t('status_resolved') }}
+            {% elif complaint["status"] == "Rejected" %}
+                {{ t('status_rejected') }}
+            {% else %}
+                {{ complaint["status"] }}
+            {% endif %}
+        </p>
+
+    </div>
+
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div style="margin-bottom:20px;">
+
+            <label for="rating">
+                <strong>{{ t('rate_resolution') }}</strong>
+            </label>
+
+            <select name="rating" id="rating" required
+                    style="width:100%;padding:12px;margin-top:10px;">
+
+                <option value="">{{ t('select_rating') }}</option>
+                <option value="1">{{ t('rating_1') }}</option>
+                <option value="2">{{ t('rating_2') }}</option>
+                <option value="3">{{ t('rating_3') }}</option>
+                <option value="4">{{ t('rating_4') }}</option>
+                <option value="5">{{ t('rating_5') }}</option>
+
+            </select>
+
+        </div>
+
+        <div style="margin-bottom:20px;">
+
+            <label for="comments">
+                <strong>{{ t('comments_label') }}</strong>
+            </label>
+
+            <textarea
+                name="comments"
+                id="comments"
+                rows="5"
+                maxlength="1000"
+                placeholder="{{ t('feedback_placeholder') }}"
+                style="width:100%;padding:12px;margin-top:10px;box-sizing:border-box;"
+            ></textarea>
+
+        </div>
+
+        <button type="submit" class="btn">
+            {{ t('submit_feedback') }}
+        </button>
+
+    </form>
+
+    <div style="margin-top:20px;">
+
+        <a href="{{ url_for(
+            'resident.complaint_details',
+            complaint_id=complaint['complaint_id']
+        ) }}">
+            {{ t('back_to_complaint_details') }}
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

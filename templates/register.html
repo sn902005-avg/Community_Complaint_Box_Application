@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('register_title') }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ t('create_resident_account') }}</h2>
+
+<form method="POST" action="{{ url_for('auth.register') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="name">{{ t('full_name') }} *</label>
+    <input
+        type="text"
+        id="name"
+        name="name"
+        maxlength="100"
+        required
+    >
+
+    <label for="email">{{ t('email_address') }} *</label>
+    <input
+        type="email"
+        id="email"
+        name="email"
+        maxlength="254"
+        required
+    >
+
+    <label for="phone">{{ t('phone_number') }}</label>
+    <input
+        type="tel"
+        id="phone"
+        name="phone"
+        maxlength="20"
+    >
+
+    <label for="password">{{ t('password') }} *</label>
+    <input
+        type="password"
+        id="password"
+        name="password"
+        minlength="8"
+        required
+    >
+
+    <label for="confirm_password">{{ t('confirm_password') }} *</label>
+    <input
+        type="password"
+        id="confirm_password"
+        name="confirm_password"
+        minlength="8"
+        required
+    >
+
+    <button type="submit">{{ t('register') }}</button>
+
+</form>
+
+<p>
+    {{ t('already_registered') }}
+    <a href="{{ url_for('auth.login') }}">{{ t('login_here') }}</a>
+</p>
+
+{% endblock %}

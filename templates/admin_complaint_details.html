@@ -1,0 +1,431 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ t('complaint_details_admin_title') }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ t('complaint_details_title') }}</h2>
+
+<p style="color:#64748b;">
+    {{ t('admin_complaint_details_intro') }}
+</p>
+
+<div style="border:1px solid #cbd5e1; padding:20px; border-radius:10px;">
+
+    <h3>{{ t('complaint_information') }}</h3>
+
+    <p><strong>{{ t('complaint_id_label') }}:</strong>
+        {{ complaint["complaint_id"] }}</p>
+
+    <p><strong>{{ t('resident_name_label') }}:</strong>
+        {{ complaint["resident_name"] }}</p>
+
+    <p><strong>{{ t('email_address') }}:</strong>
+        {{ complaint["resident_email"] }}</p>
+
+    <p><strong>{{ t('phone_number') }}:</strong>
+        {{ complaint["resident_phone"] or t('not_provided') }}</p>
+
+    <p><strong>{{ t('category_label') }}:</strong>
+        {{ t('category_' + complaint["category"]|lower|replace(' ', '_')) if complaint["category"]|lower|replace(' ', '_') in ['water', 'road', 'electricity', 'garbage', 'street_light', 'drainage', 'public_transport', 'other'] else complaint["category"] }}</p>
+
+    <p><strong>{{ t('description_label') }}:</strong></p>
+
+    <p style="white-space:pre-wrap;">
+        {{ complaint["description"] }}
+    </p>
+
+    <p><strong>{{ t('ward_label') }}:</strong>
+        {{ complaint["ward_area"] }}</p>
+
+    <p><strong>{{ t('address_label') }}:</strong>
+        {{ complaint["address"] }}</p>
+
+    <!-- Complaint Location Map -->
+
+    {% if complaint["latitude"] is not none and complaint["longitude"] is not none %}
+
+        <h3>{{ t('complaint_location_map') }}</h3>
+
+        <div id="adminComplaintMap"
+             style="height:400px; width:100%; margin:15px 0; border:1px solid #cbd5e1; border-radius:10px;">
+        </div>
+
+        <p>
+            <strong>{{ t('latitude') }}:</strong> {{ complaint["latitude"] }}
+            <br>
+            <strong>{{ t('longitude') }}:</strong> {{ complaint["longitude"] }}
+        </p>
+
+    {% else %}
+
+        <p><strong>{{ t('gps_location') }}:</strong> {{ t('not_provided') }}</p>
+
+    {% endif %}
+
+    <hr>
+
+    <h3>{{ t('assign_department_officer') }}</h3>
+
+    {% if officers %}
+
+    <form method="POST"
+          action="{{ url_for('admin.assign_officer', complaint_id=complaint['complaint_id']) }}">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label><strong>{{ t('select_officer') }}</strong></label>
+
+        <select name="officer_id" required
+                style="width:100%; padding:10px; margin:10px 0;">
+
+            <option value="">{{ t('select_an_officer') }}</option>
+
+            {% for officer in officers %}
+
+            <option value="{{ officer['id'] }}"
+                {% if complaint['officer_id'] == officer['id'] %}
+                    selected
+                {% endif %}>
+                {{ officer['name'] }} -
+                {{ officer['department'] }} -
+                {{ t('all_wards') if not officer['ward_area'] else officer['ward_area'] }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit" class="btn">
+            {{ t('assign_officer') }}
+        </button>
+
+    </form>
+
+    {% else %}
+
+    <p>{{ t('no_officers_for_department') }}</p>
+
+    {% endif %}
+
+    <p><strong>{{ t('priority_label') }}:</strong>
+        {% if complaint["priority"] == 1 %}
+            <strong style="color:#dc2626;">{{ t('priority_high') }}</strong>
+        {% elif complaint["priority"] == 2 %}
+            <strong style="color:#d97706;">{{ t('priority_medium') }}</strong>
+        {% else %}
+            <strong style="color:#16a34a;">{{ t('priority_low') }}</strong>
+        {% endif %}
+    </p>
+
+    <p><strong>{{ t('current_status') }}:</strong>
+        {{ t('status_' + complaint["status"]|lower|replace(' ', '_')) if complaint["status"]|lower|replace(' ', '_') in ['pending', 'in_progress', 'resolved', 'rejected'] else complaint["status"] }}</p>
+
+    <p><strong>{{ t('department_label') }}:</strong>
+        {{ complaint["department"] or t('not_assigned') }}</p>
+
+    <p><strong>{{ t('submitted_label') }}:</strong>
+        {{ complaint["created_at"] }}</p>
+
+</div>
+
+<!-- AI COMPLAINT ANALYSIS (ADVANCED) -->
+
+<details style="
+    margin-top:25px;
+    padding:20px;
+    border:1px solid #8b5cf6;
+    border-radius:10px;
+    background:#f5f3ff;
+">
+    <summary style="cursor:pointer;font-weight:bold;color:#6d28d9;">
+        {{ t('advanced') }}: {{ t('ai_complaint_intelligence') }}
+    </summary>
+
+    <p>
+        {{ t('ai_complaint_analysis_intro') }}
+    </p>
+
+    <form method="POST"
+          action="{{ url_for(
+              'admin.ai_complaint_analysis',
+              complaint_id=complaint['complaint_id']
+          ) }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button type="submit"
+                class="btn"
+                style="background:#7c3aed;color:white;">
+
+            {{ t('analyse_complaint_with_ai') }}
+
+        </button>
+
+    </form>
+
+</details>
+
+<!-- ADMIN COMPLAINT MANAGEMENT -->
+
+<div style="
+    margin-top:25px;
+    padding:20px;
+    border:1px solid #cbd5e1;
+    border-radius:10px;
+">
+
+    <h3>{{ t('admin_complaint_management') }}</h3>
+
+    <p>{{ t('verify_update_complaint_intro') }}</p>
+
+    <form method="POST"
+          action="{{ url_for(
+              'admin.update_complaint',
+              complaint_id=complaint['complaint_id']
+          ) }}">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div style="margin-bottom:18px;">
+
+            <label><strong>{{ t('assign_department') }}</strong></label>
+
+            <select name="department" required
+                    style="width:100%;padding:10px;margin-top:8px;">
+
+                <option value="">{{ t('select_department') }}</option>
+
+                {% for dept in [
+                    "Water Department",
+                    "Roads and Public Works",
+                    "Electricity Department",
+                    "Sanitation Department",
+                    "Drainage Department",
+                    "Public Transport Department",
+                    "General Administration"
+                ] %}
+
+                    <option value="{{ dept }}"
+                        {% if complaint["department"] == dept %}
+                            selected
+                        {% endif %}>
+                        {{ t('dept_' + dept|lower|replace(' ', '_')) if dept|lower|replace(' ', '_') in ['water_department', 'roads_and_public_works', 'electricity_department', 'sanitation_department', 'drainage_department', 'public_transport_department', 'general_administration'] else dept }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div style="margin-bottom:18px;">
+
+            <label><strong>{{ t('update_complaint_status') }}</strong></label>
+
+            <select name="status" required
+                    style="width:100%;padding:10px;margin-top:8px;">
+
+                {% for status in [
+                    "Pending",
+                    "In Progress",
+                    "Resolved",
+                    "Rejected"
+                ] %}
+
+                    <option value="{{ status }}"
+                        {% if complaint["status"] == status %}
+                            selected
+                        {% endif %}>
+                        {{ t('status_' + status|lower|replace(' ', '_')) }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div style="margin-bottom:18px;">
+
+            <label><strong>{{ t('admin_remarks') }}</strong></label>
+
+            <textarea name="remarks"
+                      rows="4"
+                      maxlength="500"
+                      placeholder="{{ t('admin_remarks_placeholder') }}"
+                      style="width:100%;padding:10px;margin-top:8px;"></textarea>
+
+        </div>
+
+        <button type="submit" class="btn">
+            {{ t('save_changes') }}
+        </button>
+
+    </form>
+
+</div>
+
+<!-- Complaint Photo -->
+
+<div style="margin-top:25px;">
+
+    <h3>{{ t('complaint_evidence') }}</h3>
+
+    {% if complaint["photo"] %}
+
+        <img
+            src="{{ url_for(
+                'admin.complaint_photo',
+                complaint_id=complaint['complaint_id']
+            ) }}"
+            alt="{{ t('complaint_evidence') }}"
+            style="
+                max-width:100%;
+                max-height:450px;
+                border:1px solid #cbd5e1;
+                border-radius:8px;
+            "
+        >
+
+    {% else %}
+
+        <p>{{ t('no_photo_evidence') }}</p>
+
+    {% endif %}
+
+</div>
+
+<!-- Status History -->
+
+<div style="margin-top:30px;">
+
+    <h3>{{ t('complaint_status_history') }}</h3>
+
+    {% if history %}
+
+        <div style="overflow-x:auto;">
+
+            <table style="width:100%;border-collapse:collapse;">
+
+                <thead>
+    <tr style="background:#0f172a;color:white;">
+
+        <th style="padding:12px;">
+            {{ t('old_status') }}
+        </th>
+
+        <th style="padding:12px;">
+            {{ t('new_status') }}
+        </th>
+
+        <th style="padding:12px;">
+            {{ t('changed_by') }}
+        </th>
+
+        <th style="padding:12px;">
+            {{ t('remarks_label') }}
+        </th>
+
+        <th style="padding:12px;">
+            {{ t('date_label') }}
+        </th>
+
+    </tr>
+</thead>
+                        <th style="padding:12px;">{{ t('changed_by') }}</th>
+                        <th style="padding:12px;">{{ t('remarks_label') }}</th>
+                        <th style="padding:12px;">{{ t('date_label') }}</th>
+                    </tr>
+                </thead>
+<tbody>
+
+    {% for item in history %}
+
+    <tr style="border-bottom:1px solid #cbd5e1;">
+
+        <td style="padding:12px;">
+            {{ t('initial_status') if not item["old_status"] else (t('status_' + item["old_status"]|lower|replace(' ', '_')) if item["old_status"]|lower|replace(' ', '_') in ['pending', 'in_progress', 'resolved', 'rejected'] else item["old_status"]) }}
+        </td>
+
+        <td style="padding:12px;">
+            {{ t('status_' + item["new_status"]|lower|replace(' ', '_')) if item["new_status"]|lower|replace(' ', '_') in ['pending', 'in_progress', 'resolved', 'rejected'] else item["new_status"] }}
+        </td>
+
+        <td style="padding:12px;">
+            {{ item["changed_by_name"] or t('system') }}
+        </td>
+
+        <td style="padding:12px;">
+            {{ item["remarks"] or t('no_remarks') }}
+        </td>
+
+        <td style="padding:12px;">
+            {{ item["changed_at"] }}
+        </td>
+
+    </tr>
+
+    {% endfor %}
+
+</tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <p>{{ t('no_status_history_available') }}</p>
+
+    {% endif %}
+
+</div>
+
+<div style="margin-top:25px;">
+
+    <a href="{{ url_for('admin.all_complaints') }}" class="btn">
+        {{ t('back_to_all_complaints') }}
+    </a>
+
+</div>
+
+<!-- Leaflet Map Libraries -->
+
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+{% if complaint["latitude"] is not none and complaint["longitude"] is not none %}
+
+<script>
+
+    const complaintLat = {{ complaint["latitude"] }};
+    const complaintLng = {{ complaint["longitude"] }};
+
+    const adminMap = L.map("adminComplaintMap").setView(
+        [complaintLat, complaintLng],
+        16
+    );
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(adminMap);
+
+    L.marker([complaintLat, complaintLng])
+        .addTo(adminMap)
+        .bindPopup("{{ t('complaint_location_map') }}")
+        .openPopup();
+
+</script>
+
+{% endif %}
+
+{% endblock %}

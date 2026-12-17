@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('user_details_title') }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ t('user_details_heading') }}</h2>
+
+<div style="border:1px solid #cbd5e1;
+            padding:20px;
+            border-radius:10px;
+            max-width:600px;">
+
+    <p><strong>{{ t('user_id_label') }}:</strong> {{ user.id }}</p>
+
+    <p><strong>{{ t('name_label') }}:</strong> {{ user.name }}</p>
+
+    <p><strong>{{ t('email_address') }}:</strong> {{ user.email }}</p>
+
+    <p><strong>{{ t('phone_number') }}:</strong> {{ user.phone or t('not_available') }}</p>
+
+    <p>
+        <strong>{{ t('role_label') }}:</strong>
+        {{ t('role_' + user.role|lower) if user.role|lower in ['resident', 'officer', 'admin'] else user.role|capitalize }}
+    </p>
+
+    <p><strong>{{ t('registered_on') }}:</strong> {{ user.created_at }}</p>
+
+</div>
+
+<br>
+
+<a href="{{ url_for('admin.manage_users') }}"
+   class="btn btn-secondary">
+    {{ t('back_to_user_management') }}
+</a>
+
+{% endblock %}

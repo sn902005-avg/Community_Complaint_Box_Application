@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('add_officer_title') }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ t('register_department_officer') }}</h2>
+
+<p>{{ t('add_officer_intro') }}</p>
+
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div style="margin-bottom:15px;">
+        <label><strong>{{ t('registered_user_email') }}</strong></label>
+        <input
+            type="email"
+            name="email"
+            placeholder="{{ t('registered_email_placeholder') }}"
+            required
+            style="width:100%; padding:10px; margin-top:6px;"
+        >
+    </div>
+
+    <div style="margin-bottom:15px;">
+        <label><strong>{{ t('department_label') }}</strong></label>
+        <select
+            name="department"
+            required
+            style="width:100%; padding:10px; margin-top:6px;"
+        >
+            <option value="">{{ t('select_department') }}</option>
+            <option value="Water Department">{{ t('dept_water_department') }}</option>
+            <option value="Roads and Public Works">{{ t('dept_roads_and_public_works') }}</option>
+            <option value="Electricity Department">{{ t('dept_electricity_department') }}</option>
+            <option value="Sanitation Department">{{ t('dept_sanitation_department') }}</option>
+            <option value="Drainage Department">{{ t('dept_drainage_department') }}</option>
+            <option value="Public Transport Department">{{ t('dept_public_transport_department') }}</option>
+            <option value="General Administration">{{ t('dept_general_administration') }}</option>
+        </select>
+    </div>
+
+    <div style="margin-bottom:15px;">
+        <label><strong>{{ t('ward_label') }} / {{ t('area_label') }}</strong></label>
+        <input
+            type="text"
+            name="ward_area"
+            placeholder="{{ t('assigned_ward_placeholder') }}"
+            style="width:100%; padding:10px; margin-top:6px;"
+        >
+    </div>
+
+    <div style="margin-bottom:15px;">
+        <label><strong>{{ t('designation_label') }}</strong></label>
+        <input
+            type="text"
+            name="designation"
+            placeholder="{{ t('designation_placeholder') }}"
+            style="width:100%; padding:10px; margin-top:6px;"
+        >
+    </div>
+
+    <button type="submit" class="btn">
+        {{ t('register_officer_button') }}
+    </button>
+
+</form>
+
+<br>
+
+<a href="{{ url_for('admin.dashboard') }}" class="btn">
+    {{ t('back_to_admin_dashboard') }}
+</a>
+
+{% endblock %}

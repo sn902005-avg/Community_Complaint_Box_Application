@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('complaint_reports_title') }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ t('complaint_reports_heading') }}</h2>
+
+<p>{{ t('complaint_reports_intro') }}</p>
+
+<hr>
+
+<h3>{{ t('complaint_status_report') }}</h3>
+
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:15px;">
+
+    <div style="padding:18px; background:#e0f2fe; border-radius:10px;">
+        <h3>{{ report.total }}</h3>
+        <p>{{ t('total_complaints') }}</p>
+    </div>
+
+    <div style="padding:18px; background:#fef3c7; border-radius:10px;">
+        <h3>{{ report.pending }}</h3>
+        <p>{{ t('status_pending') }}</p>
+    </div>
+
+    <div style="padding:18px; background:#dbeafe; border-radius:10px;">
+        <h3>{{ report.in_progress }}</h3>
+        <p>{{ t('status_in_progress') }}</p>
+    </div>
+
+    <div style="padding:18px; background:#dcfce7; border-radius:10px;">
+        <h3>{{ report.resolved }}</h3>
+        <p>{{ t('status_resolved') }}</p>
+    </div>
+
+    <div style="padding:18px; background:#fee2e2; border-radius:10px;">
+        <h3>{{ report.rejected }}</h3>
+        <p>{{ t('status_rejected') }}</p>
+    </div>
+
+</div>
+
+<hr>
+
+<h3>{{ t('priority_report') }}</h3>
+
+<table border="1" cellpadding="10" cellspacing="0" width="100%">
+    <tr>
+        <th>{{ t('priority_label') }}</th>
+        <th>{{ t('number_of_complaints') }}</th>
+    </tr>
+
+    {% for item in report.priority_counts %}
+    <tr>
+        <td>
+            {% if item.priority == 1 %}
+                {{ t('priority_high') }}
+            {% elif item.priority == 2 %}
+                {{ t('priority_medium') }}
+            {% else %}
+                {{ t('priority_low') }}
+            {% endif %}
+        </td>
+        <td>{{ item.count }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="2">{{ t('no_priority_data') }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<hr>
+
+<h3>{{ t('category_wise_report') }}</h3>
+
+<table border="1" cellpadding="10" cellspacing="0" width="100%">
+    <tr>
+        <th>{{ t('complaint_category') }}</th>
+        <th>{{ t('number_of_complaints') }}</th>
+    </tr>
+
+    {% for item in report.category_counts %}
+    <tr>
+        <td>
+            {% if item.category == "Water" %}
+                {{ t('category_water') }}
+            {% elif item.category == "Road" %}
+                {{ t('category_road') }}
+            {% elif item.category == "Electricity" %}
+                {{ t('category_electricity') }}
+            {% elif item.category == "Garbage" %}
+                {{ t('category_garbage') }}
+            {% elif item.category == "Drainage" %}
+                {{ t('category_drainage') }}
+            {% else %}
+                {{ t('category_other') }}
+            {% endif %}
+        </td>
+        <td>{{ item.count }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="2">{{ t('no_category_data') }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<hr>
+
+<h3>{{ t('ward_wise_report') }}</h3>
+
+<table border="1" cellpadding="10" cellspacing="0" width="100%">
+    <tr>
+        <th>{{ t('ward_area_label') }}</th>
+        <th>{{ t('number_of_complaints') }}</th>
+    </tr>
+
+    {% for item in report.ward_counts %}
+    <tr>
+        <td>{{ item.ward_area }}</td>
+        <td>{{ item.count }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="2">{{ t('no_ward_data') }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<br>
+
+<a href="{{ url_for('admin.dashboard') }}" class="btn">
+    {{ t('back_to_admin_dashboard') }}
+</a>
+
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('community_complaints') }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ t('community_complaints') }}</h2>
+
+<p style="color:#64748b;">
+    {{ t('community_complaints_intro') }}
+</p>
+
+{% if complaints %}
+
+    {% for complaint in complaints %}
+
+    <div style="
+        border:1px solid #cbd5e1;
+        border-radius:10px;
+        padding:20px;
+        margin-bottom:20px;
+    ">
+
+        <h3>
+            {% if complaint["category"] == "Water" %}
+                {{ t('category_water') }}
+            {% elif complaint["category"] == "Road" %}
+                {{ t('category_road') }}
+            {% elif complaint["category"] == "Electricity" %}
+                {{ t('category_electricity') }}
+            {% elif complaint["category"] == "Garbage" %}
+                {{ t('category_garbage') }}
+            {% elif complaint["category"] == "Drainage" %}
+                {{ t('category_drainage') }}
+            {% else %}
+                {{ t('category_other') }}
+            {% endif %}
+        </h3>
+
+        <p>
+            <strong>{{ t('complaint_id_label') }}:</strong>
+            {{ complaint["complaint_id"] }}
+        </p>
+
+        <p>
+            <strong>{{ t('reported_by') }}:</strong>
+            {{ complaint["resident_name"] }}
+        </p>
+
+        <p>
+            <strong>{{ t('ward_label') }}:</strong>
+            {{ complaint["ward_area"] }}
+        </p>
+
+        <p>
+            <strong>{{ t('description_label') }}:</strong>
+            {{ complaint["description"] }}
+        </p>
+
+        <p>
+            <strong>{{ t('status_label') }}:</strong>
+
+            {% if complaint["status"] == "Pending" %}
+                {{ t('status_pending') }}
+            {% elif complaint["status"] == "In Progress" %}
+                {{ t('status_in_progress') }}
+            {% elif complaint["status"] == "Resolved" %}
+                {{ t('status_resolved') }}
+            {% elif complaint["status"] == "Rejected" %}
+                {{ t('status_rejected') }}
+            {% else %}
+                {{ complaint["status"] }}
+            {% endif %}
+        </p>
+
+        <p>
+            <strong>{{ t('department_label') }}:</strong>
+            {{ complaint["department"] or t('not_assigned') }}
+        </p>
+
+        <p>
+            <strong>{{ t('community_support') }}:</strong>
+            {{ complaint["vote_count"] }} {{ t('votes') }}
+        </p>
+
+        {% if complaint["has_voted"] %}
+
+            <button disabled style="
+                background:#16a34a;
+                color:white;
+                padding:10px 16px;
+                border:none;
+                border-radius:6px;
+            ">
+                {{ t('already_supported') }}
+            </button>
+
+        {% else %}
+
+            <form method="POST"
+                  action="{{ url_for(
+                      'resident.vote_complaint',
+                      complaint_id=complaint['complaint_id']
+                  ) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <button type="submit" class="btn">
+                    {{ t('support_complaint') }}
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>{{ t('no_community_complaints') }}</p>
+
+{% endif %}
+
+{% endblock %}

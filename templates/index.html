@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('home') }} - Community Complaint Box{% endblock %}
+
+{% block content %}
+
+<h1>{{ t('home_title') }}</h1>
+
+<p>
+    {{ t('home_intro') }}
+</p>
+
+<p>
+    {{ t('home_services') }}
+</p>
+
+<style>
+    .home-actions a {
+        display: inline-block;
+        padding: 11px 18px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        margin: 4px 8px 4px 0;
+        transition: 0.2s ease;
+    }
+    .home-actions a:hover { background: #1e4975; }
+</style>
+
+<div class="home-actions">
+    {% include "_nav_links.html" %}
+</div>
+
+{% endblock %}

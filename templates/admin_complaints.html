@@ -1,0 +1,302 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ t('all_complaints_admin_title') }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ t('all_registered_complaints') }}</h2>
+
+<p style="color:#64748b;">
+    {{ t('all_complaints_intro') }}
+</p>
+
+<div style="margin:20px 0;">
+    <strong>{{ t('total_complaints') }}: {{ complaints|length }}</strong>
+</div>
+
+<!-- Complaint Search and Filter Section -->
+
+<div style="border:1px solid #cbd5e1; padding:20px; border-radius:10px; margin:20px 0;">
+
+    <h3>{{ t('search_filter_complaints') }}</h3>
+
+    <form method="GET" action="{{ url_for('admin.all_complaints') }}">
+
+        <div style="display:flex; flex-wrap:wrap; gap:15px;">
+
+            <div style="flex:1; min-width:200px;">
+                <label>{{ t('complaint_id_label') }}</label>
+                <input type="text"
+                       name="complaint_id"
+                       value="{{ complaint_id }}"
+                       placeholder="{{ t('enter_complaint_id') }}"
+                       style="width:100%; padding:10px;">
+            </div>
+
+            <div style="flex:1; min-width:200px;">
+                <label>{{ t('resident_name_label') }}</label>
+                <input type="text"
+                       name="resident_name"
+                       value="{{ resident_name }}"
+                       placeholder="{{ t('enter_resident_name') }}"
+                       style="width:100%; padding:10px;">
+            </div>
+
+            <div style="flex:1; min-width:200px;">
+                <label>{{ t('ward_label') }}</label>
+                <input type="text"
+                       name="ward_area"
+                       value="{{ ward_area }}"
+                       placeholder="{{ t('enter_ward') }}"
+                       style="width:100%; padding:10px;">
+            </div>
+
+            <div style="flex:1; min-width:200px;">
+                <label>{{ t('category_label') }}</label>
+                <select name="category" style="width:100%; padding:10px;">
+
+                    <option value="">{{ t('all_categories') }}</option>
+
+                    {% for item in ["Water", "Road", "Electricity", "Garbage", "Street Light", "Drainage", "Public Transport", "Other"] %}
+                        <option value="{{ item }}"
+                            {% if category == item %}selected{% endif %}>
+                            {{ t('category_' + item|lower|replace(' ', '_')) }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div style="flex:1; min-width:200px;">
+                <label>{{ t('status_label') }}</label>
+                <select name="status" style="width:100%; padding:10px;">
+
+                    <option value="">{{ t('all_statuses') }}</option>
+
+                    {% for item in ["Pending", "In Progress", "Resolved", "Rejected"] %}
+                        <option value="{{ item }}"
+                            {% if status == item %}selected{% endif %}>
+                            {{ t('status_' + item|lower|replace(' ', '_')) }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div style="flex:1; min-width:200px;">
+                <label>{{ t('priority_label') }}</label>
+                <select name="priority" style="width:100%; padding:10px;">
+
+                    <option value="">{{ t('all_priorities') }}</option>
+
+                    <option value="1" {% if priority == "1" %}selected{% endif %}>
+                        {{ t('priority_high') }}
+                    </option>
+
+                    <option value="2" {% if priority == "2" %}selected{% endif %}>
+                        {{ t('priority_medium') }}
+                    </option>
+
+                    <option value="3" {% if priority == "3" %}selected{% endif %}>
+                        {{ t('priority_low') }}
+                    </option>
+
+                </select>
+            </div>
+
+        </div>
+
+        <div style="margin-top:20px;">
+
+            <button type="submit" class="btn btn-primary">
+                {{ t('search_button') }}
+            </button>
+
+            <a href="{{ url_for('admin.all_complaints') }}"
+               class="btn btn-secondary">
+                {{ t('reset_filters') }}
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- End Complaint Search and Filter Section -->
+
+{% if complaints %}
+
+<div style="overflow-x:auto;">
+
+    <table style="
+        width:100%;
+        border-collapse:collapse;
+        min-width:900px;
+        font-size:14px;
+    ">
+
+        <thead>
+            <tr style="background:#0f172a;color:white;">
+                <th style="padding:12px;">{{ t('complaint_id_label') }}</th>
+                <th style="padding:12px;">{{ t('resident_label') }}</th>
+                <th style="padding:12px;">{{ t('category_label') }}</th>
+                <th style="padding:12px;">{{ t('ward_label') }}</th>
+                <th style="padding:12px;">{{ t('address_label') }}</th>
+                <th style="padding:12px;">{{ t('priority_label') }}</th>
+                <th style="padding:12px;">{{ t('status_label') }}</th>
+                <th style="padding:12px;">{{ t('department_label') }}</th>
+                <th style="padding:12px;">{{ t('submitted_label') }}</th>
+                <th style="padding:12px;">{{ t('action_label') }}</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for complaint in complaints %}
+
+            <tr style="border-bottom:1px solid #cbd5e1;">
+
+                <td style="padding:12px;">
+                    {{ complaint["complaint_id"] }}
+                </td>
+
+                <td style="padding:12px;">
+                    {{ complaint["resident_name"] }}
+                    <br>
+                    <small>{{ complaint["resident_email"] }}</small>
+                    <br>
+                    <small>{{ complaint["resident_phone"] or t('not_provided') }}</small>
+                </td>
+
+                <td style="padding:12px;">
+                    {{ t('category_' + complaint["category"]|lower|replace(' ', '_')) if complaint["category"]|lower|replace(' ', '_') in ['water', 'road', 'electricity', 'garbage', 'street_light', 'drainage', 'public_transport', 'other'] else complaint["category"] }}
+                </td>
+
+                <td style="padding:12px;">
+                    {{ complaint["ward_area"] }}
+                </td>
+
+                <td style="padding:12px;">
+                    {{ complaint["address"] }}
+                </td>
+
+                <td style="padding:12px;">
+                    {% if complaint["priority"] == 1 %}
+                        <strong style="color:#dc2626;">{{ t('priority_high') }}</strong>
+                    {% elif complaint["priority"] == 2 %}
+                        <strong style="color:#d97706;">{{ t('priority_medium') }}</strong>
+                    {% else %}
+                        <strong style="color:#16a34a;">{{ t('priority_low') }}</strong>
+                    {% endif %}
+                </td>
+
+                <td style="padding:12px;">
+                    {{ t('status_' + complaint["status"]|lower|replace(' ', '_')) if complaint["status"]|lower|replace(' ', '_') in ['pending', 'in_progress', 'resolved', 'rejected'] else complaint["status"] }}
+                </td>
+
+                <td style="padding:12px;">
+                    {{ complaint["department"] or t('not_assigned') }}
+                </td>
+
+                <td style="padding:12px;">
+                    {{ complaint["created_at"] }}
+                </td>
+                <td style="padding:12px;">
+
+    <!-- View Details -->
+
+    <a href="{{ url_for('admin.complaint_details', complaint_id=complaint['complaint_id']) }}"
+       class="btn btn-sm">
+
+        {{ t('view_details') }}
+
+    </a>
+
+    <!-- Direct Officer Assignment -->
+
+    <form method="POST"
+          action="{{ url_for('admin.assign_officer', complaint_id=complaint['complaint_id']) }}"
+          style="margin-top:10px;">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <select name="officer_id"
+                required
+                style="width:200px;padding:8px;margin-bottom:8px;">
+
+            <option value="">
+                {{ t('select_an_officer') }}
+            </option>
+
+            {% for officer in officers %}
+
+                <option value="{{ officer['id'] }}"
+                    {% if complaint['officer_id'] is defined and complaint['officer_id'] == officer['id'] %}
+                        selected
+                    {% endif %}>
+
+                    {{ officer['name'] }} - {{ officer['department'] }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit"
+                class="btn btn-sm"
+                style="background:#2563eb;color:white;">
+
+            {{ t('assign_officer') }}
+
+        </button>
+
+    </form>
+
+</td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% else %}
+
+<p>{{ t('no_complaints_registered') }}</p>
+
+{% endif %}
+
+{% if total_pages > 1 %}
+<p style="margin-top:20px;">
+    {% if page > 1 %}
+    <a class="btn" href="{{ url_for('admin.all_complaints', page=page - 1, complaint_id=complaint_id, resident_name=resident_name, category=category, status=status, priority=priority, ward_area=ward_area) }}">&laquo; {{ t('previous') }}</a>
+    {% endif %}
+    Page {{ page }} of {{ total_pages }}
+    {% if page < total_pages %}
+    <a class="btn" href="{{ url_for('admin.all_complaints', page=page + 1, complaint_id=complaint_id, resident_name=resident_name, category=category, status=status, priority=priority, ward_area=ward_area) }}">{{ t('next') }} &raquo;</a>
+    {% endif %}
+</p>
+{% endif %}
+
+<div style="margin-top:25px;">
+    <a href="{{ url_for('admin.export_complaints', complaint_id=complaint_id, resident_name=resident_name, category=category, status=status, priority=priority, ward_area=ward_area) }}" class="btn">
+        {{ t('export_complaints') }}
+    </a>
+</div>
+
+<div style="margin-top:25px;">
+    <a href="{{ url_for('admin.dashboard') }}" class="btn">
+        {{ t('back_to_admin_dashboard') }}
+    </a>
+</div>
+
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('ratings') }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ t('ratings') }}: {{ t('officer_rating') }}</h2>
+
+<p style="color:#64748b;">{{ t('officer_search_help') }}</p>
+
+<form method="get" action="{{ url_for('ratings_search') }}" style="margin:15px 0;">
+    <input type="hidden" name="q_area" value="{{ area_query or '' }}">
+    <label for="officer-search" style="font-weight:600;">{{ t('officer_rating') }}</label>
+    <input type="search" id="officer-search" name="q_officer" value="{{ officer_query or '' }}"
+           maxlength="100" style="padding:8px;max-width:320px;width:100%;">
+    <button type="submit" style="padding:8px 16px;">{{ t('search_button') }}</button>
+    {% if officer_query %}
+    <a href="{{ url_for('ratings_search', q_area=area_query) }}">{{ t('clear_filters') }}</a>
+    {% endif %}
+</form>
+
+{% if officers %}
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:15px;margin-top:20px;">
+
+    {% for officer in officers %}
+
+    <div style="border:1px solid #cbd5e1;border-radius:10px;padding:18px;background:#f8fafc;">
+        <h3 style="margin-top:0;">{{ officer.name }}</h3>
+        <p style="margin:4px 0;color:#475569;">
+            {{ officer.department }}{% if officer.designation %} &middot; {{ officer.designation }}{% endif %}<br>
+            {{ t('ward_label') }}: {{ officer.ward_area }}
+        </p>
+        {% if officer.average is not none %}
+            <p style="font-size:20px;margin:6px 0;">
+                {% for i in range(5) %}<span style="color:#d97706;">{{ '★' if i < officer.average|round else '☆' }}</span>{% endfor %}
+                <strong>{{ officer.average }} / 5</strong>
+            </p>
+            <p style="margin:4px 0;color:#475569;">
+                {{ t('ratings_count') }}: {{ officer.ratings_count }}
+            </p>
+            {% if officer.confidence_low %}
+            <p style="margin:4px 0;"><span style="background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:600;">{{ t('few_ratings') }}</span></p>
+            {% endif %}
+        {% else %}
+            <p style="color:#64748b;">{{ t('no_ratings_yet') }}</p>
+        {% endif %}
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% elif officer_query %}
+
+<p>{{ t('no_officer_found') }} <strong>"{{ officer_query }}"</strong></p>
+
+{% endif %}
+
+<h2 style="margin-top:35px;">{{ t('area_ratings') }}</h2>
+
+<form method="get" action="{{ url_for('ratings_search') }}" style="margin:15px 0;">
+    <input type="hidden" name="q_officer" value="{{ officer_query or '' }}">
+    <label for="area-search" style="font-weight:600;">{{ t('ward_label') }}</label>
+    <input type="search" id="area-search" name="q_area" value="{{ area_query or '' }}"
+           placeholder="{{ t('ward_label') }}" maxlength="100" style="padding:8px;max-width:320px;width:100%;">
+    <button type="submit" style="padding:8px 16px;">{{ t('search_button') }}</button>
+    {% if area_query %}
+    <a href="{{ url_for('ratings_search', q_officer=officer_query) }}">{{ t('clear_filters') }}</a>
+    {% endif %}
+</form>
+
+{% if areas %}
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:15px;margin-top:20px;">
+
+    {% for area in areas %}
+
+    <div style="border:1px solid #cbd5e1;border-radius:10px;padding:18px;background:#f8fafc;">
+        <h3 style="margin-top:0;">{{ area.ward }}</h3>
+
+        {% if area.average is not none %}
+            <p style="font-size:20px;margin:6px 0;">
+                {% for i in range(5) %}<span style="color:#d97706;">{{ '★' if i < area.average|round else '☆' }}</span>{% endfor %}
+                <strong>{{ area.average }} / 5</strong>
+            </p>
+            <p style="margin:4px 0;color:#475569;">
+                {{ t('ratings_count') }}: {{ area.ratings_count }}
+            </p>
+            {% if area.confidence_low %}
+            <p style="margin:4px 0;"><span style="background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:600;">{{ t('few_ratings') }}</span></p>
+            {% endif %}
+        {% else %}
+            <p style="color:#64748b;">{{ t('no_ratings_yet') }}</p>
+        {% endif %}
+
+        <p style="margin:8px 0 0;color:#475569;">
+            {{ t('total_complaints') }}: {{ area.complaints_total }} &middot;
+            {{ t('status_resolved') }}: {{ area.resolution_rate }}%
+        </p>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% elif area_query %}
+
+<p>{{ t('no_area_found') }} <strong>"{{ area_query }}"</strong></p>
+
+{% endif %}
+
+{% endblock %}

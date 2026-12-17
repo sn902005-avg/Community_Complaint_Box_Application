@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('my_complaints') }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ t('my_complaints') }}</h2>
+
+<form method="POST" action="{{ url_for('resident.track_complaint') }}" style="margin-bottom:20px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="complaint_id">{{ t('track_complaint') }}</label>
+    <input id="complaint_id" name="complaint_id" required placeholder="{{ t('complaint_id_label') }} (e.g. CC-XXXXXXXX)" style="padding:8px;">
+    <button type="submit" class="btn">{{ t('track_complaint') }}</button>
+</form>
+
+{% if complaints %}
+
+    {% for complaint in complaints %}
+
+        <div style="
+            border: 1px solid #cbd5e1;
+            padding: 18px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+        ">
+
+            <h3>
+                {% if complaint["category"] == "Water" %}
+                    {{ t('category_water') }}
+                {% elif complaint["category"] == "Road" %}
+                    {{ t('category_road') }}
+                {% elif complaint["category"] == "Electricity" %}
+                    {{ t('category_electricity') }}
+                {% elif complaint["category"] == "Garbage" %}
+                    {{ t('category_garbage') }}
+                {% elif complaint["category"] == "Drainage" %}
+                    {{ t('category_drainage') }}
+                {% else %}
+                    {{ t('category_other') }}
+                {% endif %}
+            </h3>
+
+            <p>
+                <strong>{{ t('complaint_id_label') }}:</strong>
+                {{ complaint["complaint_id"] }}
+            </p>
+
+            <p>
+                <strong>{{ t('description_label') }}:</strong>
+                {{ complaint["description"] }}
+            </p>
+
+            <p>
+                <strong>{{ t('ward_label') }}:</strong>
+                {{ complaint["ward_area"] }}
+            </p>
+
+            <p>
+                <strong>{{ t('address_label') }}:</strong>
+                {{ complaint["address"] }}
+            </p>
+
+            <p>
+                <strong>{{ t('priority_label') }}:</strong>
+
+                {% if complaint["priority"] == 1 %}
+                    {{ t('priority_high') }}
+                {% elif complaint["priority"] == 2 %}
+                    {{ t('priority_medium') }}
+                {% else %}
+                    {{ t('priority_low') }}
+                {% endif %}
+            </p>
+
+            <p>
+                <strong>{{ t('status_label') }}:</strong>
+
+                {% if complaint["status"] == "Pending" %}
+                    {{ t('status_pending') }}
+                {% elif complaint["status"] == "In Progress" %}
+                    {{ t('status_in_progress') }}
+                {% elif complaint["status"] == "Resolved" %}
+                    {{ t('status_resolved') }}
+                {% elif complaint["status"] == "Rejected" %}
+                    {{ t('status_rejected') }}
+                {% else %}
+                    {{ complaint["status"] }}
+                {% endif %}
+            </p>
+
+            <p>
+                <strong>{{ t('submitted_label') }}:</strong>
+                {{ complaint["created_at"] }}
+            </p>
+
+            <a class="btn"
+               href="{{ url_for(
+                   'resident.complaint_details',
+                   complaint_id=complaint['complaint_id']
+               ) }}">
+                {{ t('view_details') }}
+            </a>
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>{{ t('no_complaints_submitted') }}</p>
+
+{% endif %}
+
+{% if total_pages > 1 %}
+<p style="margin-top:20px;">
+    {% if page > 1 %}
+    <a class="btn" href="{{ url_for('resident.my_complaints', page=page - 1) }}">&laquo; {{ t('previous') }}</a>
+    {% endif %}
+    Page {{ page }} of {{ total_pages }}
+    {% if page < total_pages %}
+    <a class="btn" href="{{ url_for('resident.my_complaints', page=page + 1) }}">{{ t('next') }} &raquo;</a>
+    {% endif %}
+</p>
+{% endif %}
+
+<a class="btn" href="{{ url_for('resident.submit_complaint') }}">
+    {{ t('submit_another_complaint') }}
+</a>
+
+{% endblock %}

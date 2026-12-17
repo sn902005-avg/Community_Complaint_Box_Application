@@ -1,0 +1,257 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ t('user_management_title') }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ t('user_management_heading') }}</h2>
+
+<p style="color:#64748b;">
+    {{ t('user_management_intro') }}
+</p>
+
+<!-- Search and Filter -->
+<form method="GET"
+      style="display:flex; gap:10px; flex-wrap:wrap;
+             margin-bottom:20px;">
+
+    <input type="text"
+           name="search"
+           placeholder="{{ t('search_name_or_email') }}"
+           value="{{ search }}"
+           style="padding:10px;">
+
+    <select name="role"
+            style="padding:10px;">
+
+        <option value="">{{ t('all_roles') }}</option>
+
+        <option value="resident"
+                {% if role_filter == 'resident' %}selected{% endif %}>
+            {{ t('role_resident') }}
+        </option>
+
+        <option value="officer"
+                {% if role_filter == 'officer' %}selected{% endif %}>
+            {{ t('role_officer') }}
+        </option>
+
+        <option value="admin"
+                {% if role_filter == 'admin' %}selected{% endif %}>
+            {{ t('role_admin') }}
+        </option>
+
+    </select>
+
+    <button type="submit" class="btn btn-primary">
+        {{ t('search_button') }}
+    </button>
+
+    <a href="{{ url_for('admin.manage_users') }}"
+       class="btn btn-secondary">
+        {{ t('reset_filters') }}
+    </a>
+
+</form>
+
+<!-- User Table -->
+<div style="overflow-x:auto;">
+
+    <table style="width:100%; border-collapse:collapse;">
+
+        <thead>
+
+            <tr style="background:#f1f5f9;">
+
+                <th style="padding:12px; border:1px solid #ddd;">
+                    {{ t('user_id_label') }}
+                </th>
+
+                <th style="padding:12px; border:1px solid #ddd;">
+                    {{ t('name_label') }}
+                </th>
+
+                <th style="padding:12px; border:1px solid #ddd;">
+                    {{ t('email_address') }}
+                </th>
+
+                <th style="padding:12px; border:1px solid #ddd;">
+                    {{ t('phone_number') }}
+                </th>
+
+                <th style="padding:12px; border:1px solid #ddd;">
+                    {{ t('role_label') }}
+                </th>
+
+                <th style="padding:12px; border:1px solid #ddd;">
+                    {{ t('registered_on') }}
+                </th>
+
+                <th style="padding:12px; border:1px solid #ddd;">
+                    {{ t('account_status') }}
+                </th>
+
+                <th style="padding:12px; border:1px solid #ddd;">
+                    {{ t('actions_label') }}
+                </th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for user in users %}
+
+            <tr>
+
+                <!-- ID -->
+                <td style="padding:12px; border:1px solid #ddd;">
+                    {{ user.id }}
+                </td>
+
+                <!-- Name -->
+                <td style="padding:12px; border:1px solid #ddd;">
+                    {{ user.name }}
+                </td>
+
+                <!-- Email -->
+                <td style="padding:12px; border:1px solid #ddd;">
+                    {{ user.email }}
+                </td>
+
+                <!-- Phone -->
+                <td style="padding:12px; border:1px solid #ddd;">
+                    {{ user.phone or t('not_available') }}
+                </td>
+
+                <!-- Role -->
+                <td style="padding:12px; border:1px solid #ddd;">
+                    {{ t('role_' + user.role|lower) if user.role|lower in ['resident', 'officer', 'admin'] else user.role|capitalize }}
+                </td>
+
+                <!-- Registration Date -->
+                <td style="padding:12px; border:1px solid #ddd;">
+                    {{ user.created_at }}
+                </td>
+
+                <!-- Account Status -->
+                <td style="padding:12px; border:1px solid #ddd;">
+
+                    {% if user.is_active %}
+
+                        <span style="color:green; font-weight:bold;">
+                            {{ t('active_status') }}
+                        </span>
+
+                    {% else %}
+
+                        <span style="color:red; font-weight:bold;">
+                            {{ t('inactive_status') }}
+                        </span>
+
+                    {% endif %}
+
+                </td>
+
+                <!-- Actions -->
+                <td style="padding:12px; border:1px solid #ddd;">
+
+                    <!-- View Details -->
+                    <a href="{{ url_for('admin.user_details', user_id=user.id) }}"
+                       class="btn btn-info btn-sm">
+                        {{ t('view_details') }}
+                    </a>
+
+                    <!-- Change Role -->
+                    <form method="POST"
+                          action="{{ url_for('admin.change_user_role', user_id=user.id) }}"
+                          style="margin-top:10px;">
+
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <select name="role"
+                                style="padding:6px;">
+
+                            <option value="resident"
+                                {% if user.role == 'resident' %}selected{% endif %}>
+                                {{ t('role_resident') }}
+                            </option>
+
+                            <option value="officer"
+                                {% if user.role == 'officer' %}selected{% endif %}>
+                                {{ t('role_officer') }}
+                            </option>
+
+                            <option value="admin"
+                                {% if user.role == 'admin' %}selected{% endif %}>
+                                {{ t('role_admin') }}
+                            </option>
+
+                        </select>
+
+                        <button type="submit"
+                                class="btn btn-warning btn-sm"
+                                style="margin-top:5px;">
+                            {{ t('change_role') }}
+                        </button>
+
+                    </form>
+
+                    <!-- Activate / Deactivate -->
+                    <form method="POST"
+                          action="{{ url_for('admin.toggle_user_status', user_id=user.id) }}"
+                          style="margin-top:10px;">
+
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        {% if user.is_active %}
+
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm">
+                                {{ t('deactivate_account') }}
+                            </button>
+
+                        {% else %}
+
+                            <button type="submit"
+                                    class="btn btn-success btn-sm">
+                                {{ t('activate_account') }}
+                            </button>
+
+                        {% endif %}
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+
+                <td colspan="8"
+                    style="padding:20px; text-align:center;">
+                    {{ t('no_users_found') }}
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<br>
+
+<a href="{{ url_for('admin.dashboard') }}"
+   class="btn btn-secondary">
+    {{ t('back_to_admin_dashboard') }}
+</a>
+
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('track_complaint_title') }}{% endblock %}
+
+{% block content %}
+
+<div style="max-width: 600px; margin: 20px auto;">
+
+    <h2 style="text-align: center;">{{ t('track_your_complaint') }}</h2>
+
+    <p style="text-align: center; color: #64748b;">
+        {{ t('track_complaint_instruction') }}
+    </p>
+
+    <form method="POST"
+          action="{{ url_for('resident.track_complaint') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="complaint_id">{{ t('complaint_id_label') }}</label>
+
+        <input
+            type="text"
+            id="complaint_id"
+            name="complaint_id"
+            placeholder="{{ t('complaint_id_placeholder') }}"
+            required
+        >
+
+        <button type="submit" style="width: 100%;">
+            {{ t('track_complaint_button') }}
+        </button>
+
+    </form>
+
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="{{ url_for('resident.my_complaints') }}">
+            {{ t('view_my_complaints') }}
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

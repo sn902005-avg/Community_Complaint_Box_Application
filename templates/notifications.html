@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('notifications_title') }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ t('notifications_title') }}</h2>
+
+<p>
+    {{ t('unread_notifications') }}:
+    <strong>{{ unread_count }}</strong>
+</p>
+
+{% if notifications %}
+
+    <form method="POST"
+          action="{{ url_for('resident.mark_all_notifications_read') }}">
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+        <button type="submit" class="btn">
+            {{ t('mark_all_read') }}
+        </button>
+    </form>
+
+    <br>
+
+    {% for notification in notifications %}
+
+        <div style="
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 15px;
+            background: {{ '#f0fdf4' if notification['is_read'] == 0 else '#ffffff' }};
+        ">
+
+            <p>
+                {{ notification["message"] }}
+            </p>
+
+            <small>
+                {{ t('date_label') }}: {{ notification["created_at"] }}
+            </small>
+
+            <p>
+                {% if notification["is_read"] == 0 %}
+
+                    <strong style="color:green;">
+                        {{ t('unread_status') }}
+                    </strong>
+
+                    <form method="POST"
+                          action="{{ url_for(
+                              'resident.mark_notification_read',
+                              notification_id=notification['id']
+                          ) }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button type="submit" class="btn">
+                            {{ t('mark_as_read') }}
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <strong style="color:gray;">
+                        {{ t('read_status') }}
+                    </strong>
+
+                {% endif %}
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>{{ t('no_notifications') }}</p>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,25 @@
+        {% if request.endpoint != 'index' %}
+        <a href="{{ url_for('index') }}">{{ t('home') }}</a>
+        {% endif %}
+        <a href="{{ url_for('area_ratings') }}">{{ t('area_ratings') }}</a>
+
+        {% if logged_in %}
+
+            {% if current_user_role == "resident" %}
+                <a href="{{ url_for('resident.dashboard') }}">{{ t('dashboard') }}</a>
+                <a href="{{ url_for('resident.my_complaints') }}">{{ t('my_complaints') }}</a>
+                <a href="{{ url_for('resident.community_complaints') }}">{{ t('community_complaints') }}</a>
+                <a href="{{ url_for('resident.notifications') }}">{{ t('notifications') }}{% if unread_notification_count %} <span style="background:#dc2626;color:#fff;border-radius:999px;padding:1px 7px;font-size:12px;font-weight:bold;">{{ unread_notification_count }}</span>{% endif %}</a>
+                <a href="{{ url_for('ratings_search') }}">{{ t('ratings') }}</a>
+
+            {% elif current_user_role == "officer" %}
+<a href="{{ url_for('officer.dashboard') }}">{{ t('officer_dashboard') }}</a>
+                <a href="{{ url_for('ratings_search') }}">{{ t('ratings') }}</a>
+            {% elif current_user_role == "admin" %}
+<a href="{{ url_for('admin.dashboard') }}">{{ t('admin_dashboard') }}</a>            {% endif %}
+
+<a href="{{ url_for('auth.change_password') }}">{{ t('change_password') }}</a>
+<a href="{{ url_for('auth.logout') }}">{{ t('logout') }}</a>
+        {% else %}
+            <a href="{{ url_for('auth.login') }}">{{ t('login') }}</a>
+<a href="{{ url_for('auth.register') }}">{{ t('register') }}</a>        {% endif %}

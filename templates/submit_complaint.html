@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('submit_complaint_title') }}{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:25px;">
+    <h2>{{ t('submit_complaint_title') }}</h2>
+    <p>{{ t('submit_complaint_intro') }}</p>
+</div>
+
+<form
+    id="complaintForm"
+    method="POST"
+    action="{{ url_for('resident.submit_complaint') }}"
+    enctype="multipart/form-data"
+>
+
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+<!-- SECTION 1: COMPLAINT DETAILS -->
+<div style="background:#f8fafc;border:1px solid #dbe3ec;border-radius:12px;padding:24px;margin-bottom:25px;">
+
+    <h3 style="border-bottom:1px solid #dbe3ec;padding-bottom:12px;">
+        01. {{ t('complaint_information') }}
+    </h3>
+
+    <label for="category">{{ t('complaint_category') }} *</label>
+
+    <select id="category" name="category" required style="width:100%;">
+        <option value="">{{ t('select_category') }}</option>
+        <option value="Water">{{ t('category_water') }}</option>
+        <option value="Road">{{ t('category_road') }}</option>
+        <option value="Electricity">{{ t('category_electricity') }}</option>
+        <option value="Garbage">{{ t('category_garbage') }}</option>
+        <option value="Drainage">{{ t('category_drainage') }}</option>
+        <option value="Other">{{ t('category_other') }}</option>
+    </select>
+
+    <label for="description">{{ t('complaint_description') }} *</label>
+
+    <textarea
+        id="description"
+        name="description"
+        rows="5"
+        minlength="10"
+        maxlength="3000"
+        required
+        placeholder="{{ t('description_placeholder') }}"
+        style="width:100%;resize:vertical;"
+    ></textarea>
+
+    <label for="ward_area">{{ t('ward_area') }} *</label>
+
+    <input
+        type="text"
+        id="ward_area"
+        name="ward_area"
+        maxlength="100"
+        required
+        placeholder="{{ t('ward_placeholder') }}"
+        list="ward-options"
+        autocomplete="off"
+        style="width:100%;"
+    >
+
+    <datalist id="ward-options">
+        {% for ward in wards %}
+        <option value="{{ ward }}">
+        {% endfor %}
+    </datalist>
+
+    <div style="background:#fff;border:1px solid #dbe3ec;border-radius:8px;padding:12px 16px;margin-top:16px;">
+        <strong>{{ t('auto_assignment_title') }}</strong>
+        <p style="margin:6px 0 0;">{{ t('auto_assignment_text') }}</p>
+    </div>
+
+</div>
+
+<!-- SECTION 2: LOCATION AND EVIDENCE -->
+<div style="background:#f8fafc;border:1px solid #dbe3ec;border-radius:12px;padding:24px;margin-bottom:25px;">
+
+    <h3 style="border-bottom:1px solid #dbe3ec;padding-bottom:12px;">
+        02. {{ t('geographical_location') }}
+    </h3>
+
+    <p>{{ t('location_photo_instruction') }}</p>
+
+    <label for="photo">{{ t('upload_photo') }}</label>
+
+    <input
+        type="file"
+        id="photo"
+        name="photo"
+        accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+        capture="environment"
+        style="width:100%;"
+    >
+
+    <input type="hidden" id="latitude" name="latitude">
+    <input type="hidden" id="longitude" name="longitude">
+
+    <label for="address">{{ t('manual_address_label') }}</label>
+    <textarea
+        id="address"
+        name="address"
+        maxlength="500"
+        rows="2"
+        placeholder="{{ t('manual_address_placeholder') }}"
+        style="width:100%;resize:vertical;"
+    ></textarea>
+    <p style="margin-top:4px;">{{ t('manual_address_help') }}</p>
+
+    <p id="locationStatus" role="status" aria-live="polite">
+        {{ t('location_waiting') }}
+    </p>
+
+    <button type="button" id="captureLocationButton">
+        {{ t('capture_location') }}
+    </button>
+
+    <div style="background:#fff;border:1px dashed #cbd5e1;padding:15px;border-radius:8px;margin-top:15px;">
+
+        <p style="margin:0;">
+            <strong>{{ t('accepted_formats') }}</strong> PNG, JPG, JPEG and WEBP.
+        </p>
+
+        <p style="margin:5px 0 0;">
+            <strong>{{ t('maximum_file_size') }}</strong> 5 MB.
+        </p>
+
+        <p style="margin:5px 0 0;">
+            {{ t('location_photo_help') }}
+        </p>
+
+    </div>
+
+</div>
+
+<!-- SUBMISSION -->
+<div style="background:#eaf1f8;border:1px solid #dbe3ec;padding:22px;border-radius:10px;">
+
+    <p>{{ t('review_before_submit') }}</p>
+
+    <button type="submit" style="padding:14px 25px;font-size:15px;">
+        {{ t('submit_grievance') }}
+    </button>
+
+</div>
+
+</form>
+
+<script>
+    const latitudeInput = document.getElementById("latitude");
+    const longitudeInput = document.getElementById("longitude");
+    const addressInput = document.getElementById("address");
+    const locationStatus = document.getElementById("locationStatus");
+    const form = document.getElementById("complaintForm");
+    const photoInput = document.getElementById("photo");
+    let locationRequest = null;
+
+    function captureLocation() {
+        if (!navigator.geolocation) {
+            locationStatus.textContent = "{{ t('location_unavailable') }}";
+            locationRequest = Promise.resolve(false);
+            return locationRequest;
+        }
+
+        locationStatus.textContent = "{{ t('location_finding') }}";
+
+        locationRequest = new Promise((resolve) => {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    latitudeInput.value = position.coords.latitude.toFixed(6);
+                    longitudeInput.value = position.coords.longitude.toFixed(6);
+                    locationStatus.textContent = "{{ t('location_captured') }}";
+                    resolve(true);
+                },
+                () => {
+                    locationStatus.textContent = "{{ t('location_denied') }}";
+                    resolve(false);
+                },
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+            );
+        });
+
+        return locationRequest;
+    }
+
+    photoInput.addEventListener("change", (event) => {
+        if (event.target.files.length) {
+            captureLocation();
+        }
+    });
+
+    document.getElementById("captureLocationButton")
+        .addEventListener("click", captureLocation);
+
+    form.addEventListener("submit", async (event) => {
+        if (latitudeInput.value && longitudeInput.value) {
+            return;
+        }
+
+        if (addressInput.value.trim()) {
+            return;
+        }
+
+        event.preventDefault();
+        const located = await (locationRequest || captureLocation());
+        if (located) {
+            form.requestSubmit();
+        } else if (photoInput.files.length) {
+            form.submit();
+        }
+    });
+
+</script>
+
+{% endblock %}

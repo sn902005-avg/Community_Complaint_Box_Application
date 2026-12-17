@@ -1,0 +1,109 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ t('resident_feedback_title') }}{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4 mb-5">
+
+    <h2 class="mb-3">{{ t('resident_feedback_heading') }}</h2>
+
+    <p class="text-muted">
+        {{ t('resident_feedback_intro') }}
+    </p>
+
+    {% if feedback_list %}
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>{{ t('complaint_id_label') }}</th>
+                        <th>{{ t('resident_label') }}</th>
+                        <th>{{ t('category_label') }}</th>
+                        <th>{{ t('ward_label') }}</th>
+                        <th>{{ t('rating_label') }}</th>
+                        <th>{{ t('comments_label') }}</th>
+                        <th>{{ t('date_label') }}</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for feedback in feedback_list %}
+
+                        <tr>
+
+                            <td>
+                                {{ feedback.complaint_id }}
+                            </td>
+
+                            <td>
+                                <strong>{{ feedback.resident_name }}</strong>
+                                <br>
+                                <small class="text-muted">
+                                    {{ feedback.resident_email }}
+                                </small>
+                            </td>
+
+                            <td>
+                                {{ t('category_' + feedback.category|lower) if feedback.category|lower in ['water', 'road', 'electricity', 'garbage', 'drainage', 'other'] else feedback.category }}
+                            </td>
+
+                            <td>
+                                {{ feedback.ward_area }}
+                            </td>
+
+                            <td>
+                                <span class="badge bg-warning text-dark">
+                                    {{ feedback.rating }}/5
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if feedback.comments %}
+                                    {{ feedback.comments }}
+                                {% else %}
+                                    <span class="text-muted">
+                                        {{ t('no_comments') }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ feedback.created_at }}
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="alert alert-info mt-4">
+
+            {{ t('no_feedback_submitted') }}
+
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('admin.dashboard') }}"
+       class="btn btn-secondary mt-3">
+
+        {{ t('back_to_admin_dashboard') }}
+
+    </a>
+
+</div>
+
+{% endblock %}

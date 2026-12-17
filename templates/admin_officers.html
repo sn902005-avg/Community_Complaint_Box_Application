@@ -1,0 +1,76 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ t('manage_officers_title') }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ t('registered_officers') }}</h2>
+
+<p>{{ t('registered_officers_intro') }}</p>
+
+{% if officers %}
+
+<div style="overflow-x:auto;">
+
+<table border="1" cellpadding="12" cellspacing="0" width="100%">
+
+    <thead>
+        <tr>
+            <th>{{ t('name_label') }}</th>
+            <th>{{ t('email_address') }}</th>
+            <th>{{ t('phone_number') }}</th>
+            <th>{{ t('department_label') }}</th>
+            <th>{{ t('ward_label') }}</th>
+            <th>{{ t('designation_label') }}</th>
+            <th>{{ t('officer_rating') }}</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for officer in officers %}
+
+        <tr>
+            <td>{{ officer["name"] }}</td>
+            <td>{{ officer["email"] }}</td>
+            <td>{{ officer["phone"] or t('not_provided') }}</td>
+            <td>{{ officer["department"] }}</td>
+            <td>{{ officer["ward_area"] or t('not_assigned') }}</td>
+            <td>{{ officer["designation"] or t('not_provided') }}</td>
+            <td>
+                {% set rating = ratings.get(officer["id"]) %}
+                {% if rating and rating.average is not none %}
+                    {% for i in range(5) %}<span style="color:#d97706;">{{ '★' if i < rating.average|round else '☆' }}</span>{% endfor %}
+                    {{ rating.average }} / 5 ({{ rating.count }})
+                {% else %}
+                    {{ t('no_ratings_yet') }}
+                {% endif %}
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+</div>
+
+{% else %}
+
+<p>{{ t('no_registered_officers') }}</p>
+
+{% endif %}
+
+<br>
+
+<a href="{{ url_for('admin.add_officer') }}" class="btn">
+    {{ t('add_another_officer') }}
+</a>
+
+<a href="{{ url_for('admin.dashboard') }}" class="btn">
+    {{ t('back_to_admin_dashboard') }}
+</a>
+
+{% endblock %}

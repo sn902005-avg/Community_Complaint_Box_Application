@@ -1,0 +1,227 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ t('audit_logs_title') }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ t('audit_logs_heading') }}</h2>
+
+<p style="color:#64748b;">
+    {{ t('audit_logs_intro') }}
+</p>
+
+<!-- Audit Log Search and Filter -->
+
+<form method="GET"
+      action="{{ url_for('admin.audit_logs') }}"
+      style="
+          display:flex;
+          flex-wrap:wrap;
+          gap:10px;
+          margin-top:20px;
+          margin-bottom:20px;
+      ">
+
+    <!-- Export Audit Logs -->
+
+    <a href="{{ url_for(
+        'admin.export_audit_logs',
+        search=search,
+        action=action_filter
+    ) }}"
+       class="btn btn-success"
+       style="margin-bottom:20px;">
+
+        {{ t('export_audit_logs_csv') }}
+
+    </a>
+
+    <!-- Search by complaint ID or user name -->
+
+    <input
+        type="text"
+        name="search"
+        placeholder="{{ t('search_complaint_or_user') }}"
+        value="{{ search }}"
+        style="
+            padding:10px;
+            border:1px solid #cbd5e1;
+            border-radius:6px;
+            flex:1;
+            min-width:220px;
+        "
+    >
+
+    <!-- Filter by action -->
+
+    <select
+        name="action"
+        style="
+            padding:10px;
+            border:1px solid #cbd5e1;
+            border-radius:6px;
+        "
+    >
+        <option value="">{{ t('all_actions') }}</option>
+
+        <option value="Test Audit"
+            {% if action_filter == "Test Audit" %}selected{% endif %}>
+            {{ t('action_test_audit') }}
+        </option>
+
+        <option value="Complaint Submitted"
+            {% if action_filter == "Complaint Submitted" %}selected{% endif %}>
+            {{ t('action_complaint_submitted') }}
+        </option>
+
+        <option value="Officer Assigned"
+            {% if action_filter == "Officer Assigned" %}selected{% endif %}>
+            {{ t('action_officer_assigned') }}
+        </option>
+
+        <option value="Complaint Updated"
+            {% if action_filter == "Complaint Updated" %}selected{% endif %}>
+            {{ t('action_complaint_updated') }}
+        </option>
+
+        <option value="Complaint Status Updated by Officer"
+            {% if action_filter == "Complaint Status Updated by Officer" %}selected{% endif %}>
+            {{ t('action_complaint_status_updated_by_officer') }}
+        </option>
+
+    </select>
+
+    <button type="submit" class="btn btn-primary">
+        {{ t('search_button') }}
+    </button>
+
+    <a href="{{ url_for('admin.audit_logs') }}"
+       class="btn btn-secondary">
+        {{ t('reset_filters') }}
+    </a>
+
+</form>
+
+<form method="POST"
+      action="{{ url_for('admin.delete_audit_logs') }}"
+      onsubmit="return confirm('Are you sure you want to delete the audit logs matching these filters? If no filters are selected, ALL audit logs will be deleted. This action cannot be undone.');"
+      style="margin:15px 0;">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <input type="hidden"
+           name="search"
+           value="{{ search }}">
+
+    <input type="hidden"
+           name="action"
+           value="{{ action_filter }}">
+
+    <button type="submit"
+            style="background:#dc2626;
+                   color:white;
+                   padding:10px 18px;
+                   border:none;
+                   border-radius:8px;
+                   cursor:pointer;
+                   font-weight:bold;">
+
+        <icon name="trash-2" size="sm" inline /> Delete Filtered Audit Logs
+
+    </button>
+
+</form>
+<div style="overflow-x:auto; margin-top:20px;">
+
+    <table style="width:100%; border-collapse:collapse;">
+
+        <thead>
+            <tr style="background:#f1f5f9;">
+
+                <th style="padding:12px; border:1px solid #ddd;">
+                    {{ t('user_id_label') }}
+                </th>
+
+                <th style="padding:12px; border:1px solid #ddd;">
+                    {{ t('user_label') }}
+                </th>
+
+                <th style="padding:12px; border:1px solid #ddd;">
+                    {{ t('action_label') }}
+                </th>
+
+                <th style="padding:12px; border:1px solid #ddd;">
+                    {{ t('target_label') }}
+                </th>
+
+                <th style="padding:12px; border:1px solid #ddd;">
+                    {{ t('target_id_label') }}
+                </th>
+
+                <th style="padding:12px; border:1px solid #ddd;">
+                    {{ t('details_label') }}
+                </th>
+
+                <th style="padding:12px; border:1px solid #ddd;">
+                    {{ t('date_label') }}
+                </th>
+
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for log in logs %}
+
+            <tr>
+
+                <td style="padding:10px; border:1px solid #ddd;">
+                    {{ log.id }}
+                </td>
+
+                <td style="padding:10px; border:1px solid #ddd;">
+                    {{ log.user_name or t('deleted_user') }}
+                </td>
+
+                <td style="padding:10px; border:1px solid #ddd;">
+                    {{ t('action_' + log.action|lower|replace(' ', '_')) if log.action|lower|replace(' ', '_') in ['test_audit', 'complaint_submitted', 'officer_assigned', 'complaint_updated', 'complaint_status_updated_by_officer'] else log.action }}
+                </td>
+
+                <td style="padding:10px; border:1px solid #ddd;">
+                    {{ log.target_type or "-" }}
+                </td>
+
+                <td style="padding:10px; border:1px solid #ddd;">
+                    {{ log.target_id or "-" }}
+                </td>
+
+                <td style="padding:10px; border:1px solid #ddd;">
+                    {{ log.details or "-" }}
+                </td>
+
+                <td style="padding:10px; border:1px solid #ddd;">
+                    {{ log.created_at }}
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="7" style="padding:20px; text-align:center;">
+                    {{ t('no_audit_logs_found') }}
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

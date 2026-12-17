@@ -1,0 +1,121 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ t('resident_dashboard') }}{% endblock %}
+
+{% block content %}
+
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;">
+
+    <div>
+        <h2 style="margin-bottom:5px;">{{ t('welcome') }}, {{ user_name }}!</h2>
+        <p style="margin-top:0;">{{ t('manage_complaints_text') }}</p>
+    </div>
+
+    <div style="background:#e8eef5;color:#12345a;padding:10px 16px;border-radius:8px;font-weight:600;">
+        Citizen Portal
+    </div>
+
+</div>
+
+<hr>
+
+<h3>Complaint Overview</h3>
+
+<div style="
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:18px;
+    margin:25px 0;
+">
+
+    <div style="background:white;border:1px solid #dbe3ec;border-left:5px solid #12345a;padding:20px;border-radius:10px;box-shadow:0 3px 10px rgba(15,23,42,0.04);">
+        <p style="margin:0;color:#64748b;">{{ t('total_complaints') }}</p>
+        <h2 style="margin:10px 0;font-size:32px;">{{ total }}</h2>
+    </div>
+
+    <div style="background:white;border:1px solid #dbe3ec;border-left:5px solid #c6a45c;padding:20px;border-radius:10px;box-shadow:0 3px 10px rgba(15,23,42,0.04);">
+        <p style="margin:0;color:#64748b;">{{ t('pending') }}</p>
+        <h2 style="margin:10px 0;font-size:32px;">{{ pending }}</h2>
+    </div>
+
+    <div style="background:white;border:1px solid #dbe3ec;border-left:5px solid #2563eb;padding:20px;border-radius:10px;box-shadow:0 3px 10px rgba(15,23,42,0.04);">
+        <p style="margin:0;color:#64748b;">{{ t('in_progress') }}</p>
+        <h2 style="margin:10px 0;font-size:32px;">{{ in_progress }}</h2>
+    </div>
+
+    <div style="background:white;border:1px solid #dbe3ec;border-left:5px solid #15803d;padding:20px;border-radius:10px;box-shadow:0 3px 10px rgba(15,23,42,0.04);">
+        <p style="margin:0;color:#64748b;">{{ t('resolved') }}</p>
+        <h2 style="margin:10px 0;font-size:32px;">{{ resolved }}</h2>
+    </div>
+
+</div>
+
+<div style="background:#f8fafc;border:1px solid #dbe3ec;padding:22px;border-radius:10px;margin:30px 0;">
+
+    <h3 style="margin-top:0;">{{ t('complaint_actions') }}</h3>
+
+    <p>Report a public issue or review the complaints you have already submitted.</p>
+
+    <div style="display:flex;flex-wrap:wrap;gap:12px;">
+
+        <a class="btn" href="{{ url_for('resident.submit_complaint') }}">
+            + {{ t('submit_complaint') }}
+        </a>
+
+        <a class="btn" href="{{ url_for('resident.my_complaints') }}" style="background:#475569;">
+            {{ t('my_complaints') }}
+        </a>
+
+    </div>
+
+</div>
+
+<h3>{{ t('recent_complaints') }}</h3>
+
+{% if recent_complaints %}
+
+    {% for complaint in recent_complaints %}
+
+        <div style="
+            border:1px solid #dbe3ec;
+            background:white;
+            padding:20px;
+            margin-bottom:15px;
+            border-radius:10px;
+            box-shadow:0 3px 10px rgba(15,23,42,0.03);
+        ">
+
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+
+                <strong style="color:#12345a;font-size:17px;">
+                    {{ complaint["category"] }}
+                </strong>
+
+                <span style="background:#e8eef5;color:#12345a;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:600;">
+                    {{ complaint["status"] }}
+                </span>
+
+            </div>
+
+            <p>
+                <strong>{{ t('complaint_id_label') }}:</strong>
+                {{ complaint["complaint_id"] }}
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <div style="background:#f8fafc;border:1px dashed #cbd5e1;padding:25px;border-radius:10px;text-align:center;">
+        <p>{{ t('no_complaints') }}</p>
+        <a class="btn" href="{{ url_for('resident.submit_complaint') }}">
+            {{ t('submit_complaint') }}
+        </a>
+    </div>
+
+{% endif %}
+
+{% endblock %}

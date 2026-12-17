@@ -1,0 +1,124 @@
+
+{% extends "base.html" %}
+
+{% block title %}Officer Complaint Details{% endblock %}
+
+{% block content %}
+
+<h2>Complaint Details</h2>
+
+<div class="complaint-card">
+
+    <h3>{{ complaint["complaint_id"] }}</h3>
+
+    <p><strong>Resident Name:</strong> {{ complaint["resident_name"] }}</p>
+    <p><strong>Email:</strong> {{ complaint["resident_email"] }}</p>
+    <p><strong>Phone:</strong> {{ complaint["resident_phone"] or "Not provided" }}</p>
+
+    <hr>
+
+    <p><strong>Category:</strong> {{ complaint["category"] }}</p>
+    <p><strong>Description:</strong> {{ complaint["description"] }}</p>
+    <p><strong>Ward:</strong> {{ complaint["ward_area"] or "Not specified" }}</p>
+    <p><strong>Address:</strong> {{ complaint["address"] or "Not specified" }}</p>
+    <p><strong>Department:</strong> {{ complaint["department"] or "Not assigned" }}</p>
+    <p><strong>Priority:</strong> {{ complaint["priority"] }}</p>
+    <p><strong>Status:</strong> {{ complaint["status"] }}</p>
+    <p><strong>Submitted:</strong> {{ complaint["created_at"] }}</p>
+
+    {% if complaint["photo"] %}
+
+        <hr>
+
+        <h3>Complaint Evidence</h3>
+
+        <img
+            src="{{ url_for('officer.complaint_photo', complaint_id=complaint['complaint_id']) }}"
+            alt="Complaint Evidence"
+            style="max-width: 100%; height: auto; border-radius: 10px;"
+        >
+
+    {% endif %}
+
+</div>
+
+<hr>
+
+<h3>Complaint History</h3>
+
+{% if history %}
+
+    {% for entry in history %}
+
+        <div class="complaint-card">
+
+            <p><strong>Previous Status:</strong>
+                {{ entry["old_status"] or "Initial Submission" }}
+            </p>
+
+            <p><strong>New Status:</strong>
+                {{ entry["new_status"] or "Not specified" }}
+            </p>
+
+            <p><strong>Updated By:</strong>
+                {{ entry["changed_by_name"] or "System" }}
+            </p>
+
+            <p><strong>Remarks:</strong>
+                {{ entry["remarks"] or "No remarks" }}
+            </p>
+
+            <p><strong>Date:</strong>
+                {{ entry["created_at"] }}
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>No history available.</p>
+
+{% endif %}
+
+<hr>
+
+<h3>Update Complaint Status</h3>
+
+<form method="POST"
+      action="{{ url_for('officer.update_complaint_status', complaint_id=complaint['complaint_id']) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="status"><strong>New Status:</strong></label>
+
+<select name="status" id="status" required
+        style="width:100%; padding:10px; margin-top:8px;">
+
+    <option value="In Progress">In Progress</option>
+    <option value="Resolved">Resolved</option>
+    <option value="Rejected">Rejected</option>
+
+</select>
+
+    <br><br>
+
+    <label for="remarks"><strong>Remarks:</strong></label>
+
+    <textarea
+        name="remarks"
+        id="remarks"
+        rows="4"
+        maxlength="500"
+        placeholder="Enter work completed, observations or resolution details..."
+        style="width: 100%;"
+    ></textarea>
+
+    <br><br>
+
+    <button type="submit">Update Status</button>
+
+</form>
+
+<a href="{{ url_for('officer.dashboard') }}">Back to Officer Dashboard</a>
+
+{% endblock %}

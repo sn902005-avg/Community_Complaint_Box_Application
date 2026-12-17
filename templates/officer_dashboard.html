@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('officer_dashboard') }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ t('officer_dashboard') }}</h2>
+
+<div class="dashboard-card">
+    <h3>{{ t('officer_information') }}</h3>
+
+    <p>
+        <strong>{{ t('department_label') }}:</strong>
+        {{ officer["department"] }}
+    </p>
+
+    <p>
+        <strong>{{ t('ward_label') }}:</strong>
+        {{ officer["ward_area"] or t('all_wards') }}
+    </p>
+
+    <p>
+        <strong>{{ t('designation_label') }}:</strong>
+        {{ officer["designation"] or t('officer') }}
+    </p>
+
+    <p>
+        <strong>{{ t('officer_rating') }}:</strong>
+        {% if officer_rating.average is not none %}
+            {% for i in range(5) %}<span style="color:#d97706;">{{ '★' if i < officer_rating.average|round else '☆' }}</span>{% endfor %}
+            {{ officer_rating.average }} / 5 ({{ officer_rating.count }} {{ t('ratings_count') }}){% if officer_rating.confidence_low %} <span style="background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:600;">{{ t('few_ratings') }}</span>{% endif %}
+        {% else %}
+            {{ t('no_ratings_yet') }}
+        {% endif %}
+    </p>
+</div>
+
+<h3>{{ t('assigned_complaints') }}</h3>
+
+{% if complaints %}
+
+    {% for complaint in complaints %}
+
+    <div class="complaint-card">
+
+        <h4>{{ complaint["complaint_id"] }}</h4>
+
+        <p>
+            <strong>{{ t('category_label') }}:</strong>
+            {% if complaint["category"] == "Water" %}
+                {{ t('category_water') }}
+            {% elif complaint["category"] == "Road" %}
+                {{ t('category_road') }}
+            {% elif complaint["category"] == "Electricity" %}
+                {{ t('category_electricity') }}
+            {% elif complaint["category"] == "Garbage" %}
+                {{ t('category_garbage') }}
+            {% elif complaint["category"] == "Drainage" %}
+                {{ t('category_drainage') }}
+            {% else %}
+                {{ t('category_other') }}
+            {% endif %}
+        </p>
+
+        <p>
+            <strong>{{ t('resident_label') }}:</strong>
+            {{ complaint["resident_name"] }}
+        </p>
+
+        <p>
+            <strong>{{ t('ward_label') }}:</strong>
+            {{ complaint["ward_area"] or t('not_specified') }}
+        </p>
+
+        <p>
+            <strong>{{ t('priority_label') }}:</strong>
+            {% if complaint["priority"] == "High" %}
+                {{ t('priority_high') }}
+            {% elif complaint["priority"] == "Medium" %}
+                {{ t('priority_medium') }}
+            {% else %}
+                {{ t('priority_low') }}
+            {% endif %}
+        </p>
+
+        <p>
+            <strong>{{ t('status_label') }}:</strong>
+            {% if complaint["status"] == "Pending" %}
+                {{ t('status_pending') }}
+            {% elif complaint["status"] == "In Progress" %}
+                {{ t('status_in_progress') }}
+            {% elif complaint["status"] == "Resolved" %}
+                {{ t('status_resolved') }}
+            {% elif complaint["status"] == "Rejected" %}
+                {{ t('status_rejected') }}
+            {% else %}
+                {{ complaint["status"] }}
+            {% endif %}
+        </p>
+
+        <a href="{{ url_for('officer.complaint_details', complaint_id=complaint['complaint_id']) }}">
+            {{ t('view_details') }}
+        </a>
+
+    </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>{{ t('no_assigned_complaints') }}</p>
+
+{% endif %}
+
+{% endblock %}

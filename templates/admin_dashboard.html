@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('admin_dashboard') }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ t('admin_dashboard') }}</h2>
+
+<a href="{{ url_for('admin.all_complaints') }}" class="btn">
+    {{ t('manage_all_complaints') }}
+</a>
+
+<a href="{{ url_for('admin.view_feedback') }}"
+   class="btn btn-info text-white mt-2">
+
+    {{ t('view_resident_feedback') }}
+
+</a>
+
+<a href="{{ url_for('admin.manage_users') }}"
+   class="btn btn-primary"
+   style="margin-bottom:15px;">
+
+    {{ t('manage_users') }}
+
+</a>
+
+<details style="margin-top:12px;">
+    <summary style="cursor:pointer;font-weight:bold;">{{ t('advanced') }}</summary>
+
+    <a href="{{ url_for('admin.reports') }}" class="btn">
+        {{ t('view_complaint_reports') }}
+    </a>
+
+    <a href="{{ url_for('admin.audit_logs') }}"
+       class="btn btn-dark mt-2">
+
+        {{ t('view_audit_logs') }}
+
+    </a>
+</details>
+
+<p style="color: #64748b;">
+    {{ t('admin_welcome') }}
+</p>
+
+<!-- Complaint Statistics -->
+
+<div style="
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-top: 25px;
+">
+
+    <div style="background:#e0f2fe; padding:20px; border-radius:10px;">
+        <h3>{{ t('total_complaints') }}</h3>
+        <h2>{{ total_complaints }}</h2>
+    </div>
+
+    <div style="background:#fef3c7; padding:20px; border-radius:10px;">
+        <h3>{{ t('status_pending') }}</h3>
+        <h2>{{ pending_complaints }}</h2>
+    </div>
+
+    <div style="background:#dbeafe; padding:20px; border-radius:10px;">
+        <h3>{{ t('status_in_progress') }}</h3>
+        <h2>{{ in_progress_complaints }}</h2>
+    </div>
+
+    <div style="background:#dcfce7; padding:20px; border-radius:10px;">
+        <h3>{{ t('status_resolved') }}</h3>
+        <h2>{{ resolved_complaints }}</h2>
+    </div>
+
+    <div style="background:#fee2e2; padding:20px; border-radius:10px;">
+        <h3>{{ t('high_priority') }}</h3>
+        <h2>{{ high_priority_complaints }}</h2>
+    </div>
+
+</div>
+
+<!-- ESCALATED COMPLAINTS -->
+
+<h2 style="margin-top:30px;">
+    {{ t('escalated_complaints') }}
+</h2>
+
+<p style="color:#64748b;">
+    {{ t('escalated_complaints_intro') }}
+</p>
+
+{% if escalated_complaints %}
+
+    {% for complaint in escalated_complaints %}
+
+        <div style="
+            border:1px solid #cbd5e1;
+            border-radius:10px;
+            padding:18px;
+            margin-bottom:15px;
+        ">
+
+            <h3>
+                {{ t('category_' + complaint["category"]|lower) if complaint["category"]|lower in ['water', 'road', 'electricity', 'garbage', 'drainage', 'other'] else complaint["category"] }}
+            </h3>
+
+            <p>
+                <strong>{{ t('complaint_id_label') }}:</strong>
+                {{ complaint["complaint_id"] }}
+            </p>
+
+            <p>
+                <strong>{{ t('resident_label') }}:</strong>
+                {{ complaint["resident_name"] }}
+            </p>
+
+            <p>
+                <strong>{{ t('ward_label') }}:</strong>
+                {{ complaint["ward_area"] }}
+            </p>
+
+            <p>
+                <strong>{{ t('status_label') }}:</strong>
+                {{ t('status_' + complaint["status"]|lower|replace(' ', '_')) if complaint["status"]|lower|replace(' ', '_') in ['pending', 'in_progress', 'resolved', 'rejected'] else complaint["status"] }}
+            </p>
+
+            <p>
+                <strong>{{ t('community_votes') }}:</strong>
+                {{ complaint["vote_count"] }}
+            </p>
+
+            <p>
+                <strong>{{ t('escalation_level') }}:</strong>
+
+                {% if complaint["escalation_level"] == "High" %}
+
+                    <span style="
+                        color:#dc2626;
+                        font-weight:bold;
+                    ">
+                        {{ t('priority_high') }}
+                    </span>
+
+                {% else %}
+
+                    <span style="
+                        color:#d97706;
+                        font-weight:bold;
+                    ">
+                        {{ t('priority_medium') }}
+                    </span>
+
+                {% endif %}
+            </p>
+
+            <a href="{{ url_for(
+                'admin.complaint_details',
+                complaint_id=complaint['complaint_id']
+            ) }}" class="btn">
+                {{ t('view_complaint') }}
+            </a>
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>
+        {{ t('no_escalated_complaints') }}
+    </p>
+
+{% endif %}
+
+<!-- Recent Complaints -->
+
+<h3 style="margin-top:35px;">
+    {{ t('recently_submitted_complaints') }}
+</h3>
+
+{% if recent_complaints %}
+
+<div style="overflow-x:auto;">
+
+<table style="
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+">
+
+    <thead>
+        <tr style="background:#0f172a; color:white;">
+            <th style="padding:12px;">{{ t('complaint_id_label') }}</th>
+            <th style="padding:12px;">{{ t('resident_label') }}</th>
+            <th style="padding:12px;">{{ t('category_label') }}</th>
+            <th style="padding:12px;">{{ t('ward_label') }}</th>
+            <th style="padding:12px;">{{ t('priority_label') }}</th>
+            <th style="padding:12px;">{{ t('status_label') }}</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for complaint in recent_complaints %}
+
+        <tr style="border-bottom:1px solid #cbd5e1;">
+
+            <td style="padding:12px;">
+                {{ complaint["complaint_id"] }}
+            </td>
+
+            <td style="padding:12px;">
+                {{ complaint["resident_name"] }}
+            </td>
+
+            <td style="padding:12px;">
+                {{ t('category_' + complaint["category"]|lower) if complaint["category"]|lower in ['water', 'road', 'electricity', 'garbage', 'drainage', 'other'] else complaint["category"] }}
+            </td>
+
+            <td style="padding:12px;">
+                {{ complaint["ward_area"] }}
+            </td>
+
+            <td style="padding:12px;">
+                {% if complaint["priority"] == 1 %}
+                    {{ t('priority_high') }}
+                {% elif complaint["priority"] == 2 %}
+                    {{ t('priority_medium') }}
+                {% else %}
+                    {{ t('priority_low') }}
+                {% endif %}
+            </td>
+
+            <td style="padding:12px;">
+                {{ t('status_' + complaint["status"]|lower|replace(' ', '_')) if complaint["status"]|lower|replace(' ', '_') in ['pending', 'in_progress', 'resolved', 'rejected'] else complaint["status"] }}
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+</div>
+
+{% else %}
+
+<p>{{ t('no_complaints_submitted') }}</p>
+
+{% endif %}
+
+{% endblock %}

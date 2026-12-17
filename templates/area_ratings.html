@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('area_ratings') }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ t('area_ratings') }}</h2>
+
+<p style="color:#64748b;">{{ t('area_ratings_intro') }}</p>
+
+<form method="get" action="{{ url_for('area_ratings') }}" style="margin:15px 0;">
+    <label for="area-search" style="font-weight:600;">{{ t('ward_label') }}</label>
+    <input type="search" id="area-search" name="q" value="{{ search_query or '' }}"
+           placeholder="{{ t('ward_label') }}" maxlength="100" style="padding:8px;max-width:320px;width:100%;">
+    <button type="submit" style="padding:8px 16px;">{{ t('search_button') }}</button>
+    {% if search_query %}
+    <a href="{{ url_for('area_ratings') }}">{{ t('clear_filters') }}</a>
+    {% endif %}
+</form>
+
+{% if areas %}
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:15px;margin-top:20px;">
+
+    {% for area in areas %}
+
+    <div style="border:1px solid #cbd5e1;border-radius:10px;padding:18px;background:#f8fafc;">
+        <h3 style="margin-top:0;">{{ area.ward }}</h3>
+
+        {% if area.average is not none %}
+            <p style="font-size:20px;margin:6px 0;">
+                {% for i in range(5) %}<span style="color:#d97706;">{{ '★' if i < area.average|round else '☆' }}</span>{% endfor %}
+                <strong>{{ area.average }} / 5</strong>
+            </p>
+            <p style="margin:4px 0;color:#475569;">
+                {{ t('ratings_count') }}: {{ area.ratings_count }}
+            </p>
+            {% if area.confidence_low %}
+            <p style="margin:4px 0;"><span style="background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:600;">{{ t('few_ratings') }}</span></p>
+            {% endif %}
+            <p style="margin:4px 0;color:#64748b;font-size:13px;">
+                5&#9733; {{ area.distribution[5] }} &middot;
+                4&#9733; {{ area.distribution[4] }} &middot;
+                3&#9733; {{ area.distribution[3] }} &middot;
+                2&#9733; {{ area.distribution[2] }} &middot;
+                1&#9733; {{ area.distribution[1] }}
+            </p>
+        {% else %}
+            <p style="color:#64748b;">{{ t('no_ratings_yet') }}</p>
+        {% endif %}
+
+        <p style="margin:8px 0 0;color:#475569;">
+            {{ t('total_complaints') }}: {{ area.complaints_total }} &middot;
+            {{ t('status_resolved') }}: {{ area.resolution_rate }}%
+        </p>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+{% if search_query %}
+<p>{{ t('no_area_found') }} <strong>"{{ search_query }}"</strong></p>
+{% else %}
+<p>{{ t('no_ratings_yet') }}</p>
+{% endif %}
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>{% block title %}{{ t('brand_name') }}{% endblock %}</title>
+    <style>
+        :root {
+            --primary: #12345a;
+            --primary-dark: #0b223e;
+            --accent: #c6a45c;
+            --bg: #f3f6fa;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #dbe3ec;
+            --success: #166534;
+            --danger: #991b1b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        nav {
+            background: var(--primary-dark);
+            color: white;
+            padding: 16px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        nav a:hover {
+            background: #294765;
+            color: white;
+        }
+
+        .language-form {
+            display: flex;
+            align-items: center;
+        }
+
+        .language-form select {
+            width: auto;
+            min-width: 115px;
+            padding: 9px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        main.container {
+            max-width: 1200px;
+            width: 94%;
+            margin: 32px auto;
+            background: var(--surface);
+            padding: 32px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 5px 20px rgba(15, 23, 42, 0.05);
+            min-height: 65vh;
+        }
+
+        h1, h2, h3, h4 {
+            color: var(--primary);
+            line-height: 1.35;
+        }
+
+        h1 {
+            font-size: 30px;
+        }
+
+        h2 {
+            font-size: 25px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            font-size: 19px;
+        }
+
+        p {
+            color: #475569;
+        }
+
+        a {
+            transition: 0.2s ease;
+        }
+
+        .btn, button, input[type="submit"] {
+            display: inline-block;
+            padding: 11px 18px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .btn:hover, button:hover, input[type="submit"]:hover {
+            background: #1e4975;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: #15803d;
+        }
+
+        .btn-danger {
+            background: #b91c1c;
+        }
+
+        .btn-warning {
+            background: #b45309;
+        }
+
+        input, select, textarea {
+            max-width: 100%;
+            padding: 11px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: white;
+            font-family: inherit;
+            font-size: 15px;
+            color: var(--text);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            text-align: left;
+            padding: 13px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .message {
+            padding: 14px 18px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: var(--success);
+            border-color: #bbf7d0;
+        }
+
+        .danger {
+            background: #fee2e2;
+            color: var(--danger);
+            border-color: #fecaca;
+        }
+
+        .warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #fde68a;
+        }
+
+        .info {
+            background: #e0f2fe;
+            color: #075985;
+            border-color: #bae6fd;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            background: var(--primary-dark);
+            color: #cbd5e1;
+            margin-top: 40px;
+            font-size: 14px;
+        }
+
+        footer p {
+            color: #cbd5e1;
+            margin: 4px;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 25px 0;
+        }
+
+        @media (max-width: 768px) {
+
+            nav {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 16px 4%;
+            }
+
+            .nav-links {
+                width: 100%;
+            }
+
+            nav a {
+                margin: 0;
+            }
+
+            main.container {
+                width: 96%;
+                padding: 18px;
+                margin: 18px auto;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            h2 {
+                font-size: 22px;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+<div class="brand">{{ t('brand_name') }}</div>
+    {% if request.endpoint != 'index' %}
+    <div class="nav-links">
+        {% include "_nav_links.html" %}
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('change_language') }}"
+          class="language-form">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <select name="language" onchange="this.form.submit()">
+
+            <option value="en"
+                {% if current_language == 'en' %}selected{% endif %}>
+                English
+            </option>
+
+            <option value="kn"
+                {% if current_language == 'kn' %}selected{% endif %}>
+                ಕನ್ನಡ
+            </option>
+
+        </select>
+    </form>
+</nav>
+
+<main class="container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+</main>
+<footer>
+    {% block bottom_nav %}{% endblock %}
+    <p><strong>{{ t('brand_name') }}</strong></p>
+    <p>{{ t('footer_description') }}</p>
+</footer>
+</body>
+</html>
